@@ -8,6 +8,7 @@
 //
 // Keys (game window in front): F6 load the model if needed and spawn him, F7 follow the player on/off, F8 remove him.
 // The same as lines "spawn", "follow" and "despawn" in SteinmanDemo.cmd beside the DLL (read and deleted).
+// -loadsave=<name> on the game's command line loads that saved game on the first frame.
 // Log: SteinmanDemo.log beside the DLL.
 
 #define _CRT_SECURE_NO_WARNINGS
@@ -15,6 +16,7 @@
 
 #include <MinHook.h>
 #include <windows.h>
+#include <shellapi.h>
 
 #include <cmath>
 #include <cstdarg>
@@ -439,7 +441,44 @@ std::string next_file_command() {
     return cmd;
 }
 
+// The engine's console (UGameEngine::Exec on its FExec subobject). The output device is a stub whose every slot takes
+// two arguments and returns 0, which makes the engine's log helper skip it.
+using ExecFn = int(__fastcall*)(void* self, void* edx, const wchar_t* cmd, void* out);
+int __stdcall quiet_slot(const void*, int) { return 0; }
+void* g_quietSlots[24];
+struct { void** vptr; } g_quiet{g_quietSlots};
+
+int exec_guarded(const wchar_t* cmd) {
+    __try {
+        auto* base = reinterpret_cast<uint8_t*>(GetModuleHandleW(nullptr));
+        auto* engine = *reinterpret_cast<uint8_t**>(base + patterns::kGameEnginePtrRva);
+        if (!engine || *reinterpret_cast<uint8_t**>(engine) != base + patterns::kEngineVtableRva) return -1;
+        for (void*& slot : g_quietSlots) slot = reinterpret_cast<void*>(&quiet_slot);
+        return reinterpret_cast<ExecFn>(base + patterns::kEngineExecRva)(engine + patterns::kEngineExecThisOffset,
+                                                                         nullptr, cmd, &g_quiet);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return -2;
+    }
+}
+
+// -loadsave=<name>: load that saved game on the first frame (the game itself has no switch for it).
+void load_save_once() {
+    static bool s_done = false;
+    if (s_done) return;
+    s_done = true;
+    std::wstring cmd;
+    int argc = 0;
+    LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+    for (int i = 1; argv && i < argc; ++i)
+        if (!_wcsnicmp(argv[i], L"-loadsave=", 10) && argv[i][10]) cmd = std::wstring(L"LOADGAME ") + (argv[i] + 10);
+    LocalFree(argv);
+    if (cmd.empty()) return;
+    const int r = exec_guarded(cmd.c_str());
+    logf("%ls: %s", cmd.c_str(), r > 0 ? "handled" : r == 0 ? "unhandled" : r == -1 ? "no engine" : "FAULTED (caught)");
+}
+
 void tick(void* pc) {
+    load_save_once();
     void* pawn = object_at(pc, L"Pawn");
     if (!pawn) return;
     if (g_actor && object_at(pawn, L"Level") != g_level) {

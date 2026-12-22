@@ -19,4 +19,4 @@ add_subdirectory(third_party/minhook) # BSD-2-Clause, third_party/minhook/LICENS
 
 add_library(steinman_demo SHARED src/main.cpp)
 set_target_properties(steinman_demo PROPERTIES OUTPUT_NAME "SteinmanDemo" PREFIX "")
-target_link_libraries(steinman_demo PRIVATE minhook)
+target_link_libraries(steinman_demo PRIVATE minhook shell32)

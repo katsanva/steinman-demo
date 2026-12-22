@@ -65,6 +65,14 @@ inline constexpr uint32_t kActorSpawnRva = 0x55A920;
 inline constexpr uint8_t kActorSpawnPrologue[16] = {0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x0C, 0x83, 0x7D,
                                                     0x08, 0x00, 0x53, 0x56, 0x57, 0x89, 0x4D, 0xFC};
 
+// UGameEngine and its console: [kGameEnginePtrRva] is the engine, whose vtable is the one RTTI names UGameEngine.
+// UGameEngine::Exec (found from the SERVERTRAVEL / SAVEGAME ParseCommand cluster, ret 8) takes `this` as its FExec
+// subobject at +0x40: (const TCHAR* cmd, FOutputDevice& ar).
+inline constexpr uint32_t kGameEnginePtrRva = 0x1885DE4;
+inline constexpr uint32_t kEngineVtableRva = 0x1186F18;
+inline constexpr uint32_t kEngineExecRva = 0x4D3A10;
+inline constexpr uint32_t kEngineExecThisOffset = 0x40;
+
 // Object and actor layout.
 inline constexpr uint32_t kUObjectClassOffset = 0x30; // UClass*
 inline constexpr uint32_t kActorLocOffset = 0x1D8;    // AActor::Location (FVector), from APawn::GetViewPoint
