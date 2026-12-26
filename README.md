@@ -7,7 +7,7 @@ There is no AI, no voice and no combat: he is a model that plays animations.
 ## Requirements
 
 - BioShock Remastered, `BioshockHD.exe` with md5 `2fa2b8826c28b7b186013acd918630d1`.
-  The plugin checks the bytes at every engine address it uses before it hooks anything, and on another build it logs the mismatch and does nothing.
+  The plugin checks the first bytes of the main engine functions it uses before it hooks anything, and on another build it logs the mismatch and does nothing.
 - A DLL plugin loader.
   The BioShock: Legacy Edition plugin loader (https://github.com/SnowTempest/BioShock-Legacy-Edition-Plugins) is a `dxgi.dll` that loads every `.dll` in `BioPlugins\` beside the exe.
   An ASI loader works too, with the DLL renamed to `SteinmanDemo.asi`.

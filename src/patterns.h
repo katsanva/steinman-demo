@@ -1,7 +1,7 @@
 #pragma once
 // BioShock Remastered (BioshockHD.exe, md5 2fa2b8826c28b7b186013acd918630d1, Steam appid 409710) addresses this plugin
-// uses, as RVAs from the exe's base, and the bytes start() checks before any of them is called. Each comment says how
-// the address was found. Another build of the exe moves them: start() then refuses and logs which check failed.
+// uses, as RVAs from the exe's base, and the bytes engine::is_supported_build() checks before the hook goes in. Each
+// comment says how the address was found. Another build of the exe moves them: the check then fails and logs which one.
 
 #include <cstdint>
 

@@ -17,6 +17,14 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/minhook/CMakeLists.txt")
 endif()
 add_subdirectory(third_party/minhook) # BSD-2-Clause, third_party/minhook/LICENSE.txt
 
-add_library(steinman_demo SHARED src/main.cpp)
+add_library(steinman_demo SHARED
+    src/engine.cpp
+    src/follow.cpp
+    src/input.cpp
+    src/loader.cpp
+    src/loadsave.cpp
+    src/log.cpp
+    src/main.cpp
+    src/steinman.cpp)
 set_target_properties(steinman_demo PROPERTIES OUTPUT_NAME "SteinmanDemo" PREFIX "")
 target_link_libraries(steinman_demo PRIVATE minhook shell32)
