@@ -15,9 +15,12 @@ inline constexpr uint32_t kPlayerCalcViewRva = 0x1C37D0;
 inline constexpr uint8_t kPlayerCalcViewPrologue[9] = {0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF8, 0x83, 0xEC, 0x24};
 
 // The FName constructor: thiscall(this = the FName to fill, const TCHAR* text, int findType, int 1), ret 0xC.
-// findType 1 adds a name that is not in GNames yet. The prologue's +5 dword is the SEH handler's absolute address.
+// findType 1 adds a name that is not in GNames yet. Its head holds absolute addresses, which change when Windows loads
+// the exe at another base, so the check starts after them, at +0x1E: push esi; mov [ebp-10h],eax; mov esi,ecx;
+// add eax,4; push eax; call [import].
 inline constexpr uint32_t kFNameCtorRva = 0x6FCF70;
-inline constexpr uint8_t kFNameCtorPrologue[10] = {0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0xD8, 0xCF, 0x77, 0x11};
+inline constexpr uint32_t kFNameCtorBodyOffset = 0x1E;
+inline constexpr uint8_t kFNameCtorBody[12] = {0x56, 0x89, 0x45, 0xF0, 0x8B, 0xF1, 0x83, 0xC0, 0x04, 0x50, 0xFF, 0x15};
 
 // UObject::FindFunction(FName name /* by value, 8 bytes */, UBOOL global), ret 0xC. Found by its shape: the `ret 0xC`
 // callee followed within a few instructions by `call [reg+0xC]` (ProcessEvent) at 70 sites. Null for a name the class

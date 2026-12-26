@@ -135,7 +135,7 @@ bool is_supported_build() {
     };
     const Check checks[] = {
         {"eventPlayerCalcView", kPlayerCalcViewRva, kPlayerCalcViewPrologue, sizeof kPlayerCalcViewPrologue, 0},
-        {"FName constructor", kFNameCtorRva, kFNameCtorPrologue, sizeof kFNameCtorPrologue, 0},
+        {"FName constructor", kFNameCtorRva, kFNameCtorBody, sizeof kFNameCtorBody, kFNameCtorBodyOffset},
         {"FindFunction", kFindFunctionRva, kFindFunctionPrologue, sizeof kFindFunctionPrologue, 0},
         {"ProcessEvent", kProcessEventRva, kProcessEventPrologue, sizeof kProcessEventPrologue, 0},
         {"FindField", kFindFieldRva, kFindFieldBody, sizeof kFindFieldBody, kFindFieldBodyOffset},
