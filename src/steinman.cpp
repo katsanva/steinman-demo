@@ -105,9 +105,9 @@ void spawn(void* playerPawn) {
 
 void despawn() {
     if (!g_state.actor) return;
-    uint8_t parms[engine::kParmsSize] = {};
-    const bool destroyed = engine::call(g_state.actor, "Destroy", parms);
-    log_line("despawn %p: Destroy %s", g_state.actor, destroyed ? "ran" : "FAILED");
+    int32_t destroyed[engine::kParmsSize / 4] = {}; // the first is the return value: Destroy takes no parameters
+    const bool ran = engine::call(g_state.actor, "Destroy", destroyed);
+    log_line("despawn %p: Destroy %s", g_state.actor, !ran ? "FAILED" : destroyed[0] ? "ran" : "REFUSED");
     g_state = {};
 }
 

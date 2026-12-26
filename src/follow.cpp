@@ -59,7 +59,7 @@ bool is_brief_stop(float speed) {
 
 void place_ahead_of(const engine::Pose& player) {
     void* actor = steinman::g_state.actor;
-    // Actor.SetLocation refuses this actor; writing the Location field alone moves what is drawn.
+    // Writing the Location field is enough to move what is drawn.
     const engine::Vec3 location = steinman::point_ahead_of(player, kDistanceAhead);
     memcpy(static_cast<uint8_t*>(actor) + patterns::kActorLocOffset, &location, sizeof location);
     struct {

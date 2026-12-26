@@ -80,10 +80,19 @@ void* find_field_guarded(void* strct, const wchar_t* name) {
     }
 }
 
+// ProcessEvent silently skips a native function that has a number (Destroy, SetCollision and SetRotation do), so the
+// number is hidden for the length of the call.
 bool process_event_guarded(void* object, void* function, void* parms) {
     __try {
         auto* vtable = *static_cast<ProcessEventFn**>(object);
-        vtable[patterns::kProcessEventVtableSlot](object, function, parms, nullptr);
+        auto* number = reinterpret_cast<uint16_t*>(bytes_of(function) + patterns::kFunctionNativeNumberOffset);
+        const uint16_t savedNumber = *number;
+        __try {
+            *number = 0;
+            vtable[patterns::kProcessEventVtableSlot](object, function, parms, nullptr);
+        } __finally {
+            *number = savedNumber;
+        }
         return true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;

@@ -33,6 +33,10 @@ inline constexpr uint8_t kFindFunctionPrologue[8] = {0x55, 0x8B, 0xEC, 0x83, 0xE
 inline constexpr uint32_t kProcessEventRva = 0x380350;
 inline constexpr uint8_t kProcessEventPrologue[9] = {0x55, 0x8B, 0xEC, 0x8B, 0x81, 0xF8, 0x00, 0x00, 0x00};
 inline constexpr uint32_t kProcessEventVtableSlot = 3;
+// UFunction::iNative (uint16), the N of a script declaration `native(N)`. UObject::ProcessEvent (+0x725EF0, where the
+// one above ends up) returns without calling when it is not 0. UFunction::Bind (+0x706030) gives such a function its
+// code from the table of numbered natives, so only that test keeps it from running.
+inline constexpr uint32_t kFunctionNativeNumberOffset = 0xB4;
 
 // FindField(UStruct*, const TCHAR* name) -> UProperty*, __fastcall: the console's GET/SET look a property up with it
 // (the function that logs "Unrecognized property %s", +0x6FAC20). It walks the struct's fields up the super chain and
